@@ -257,7 +257,12 @@ let
       export NIX_NPM_REGISTRY=''${NIX_NPM_REGISTRY:-https://registry.npmjs.org/}
       export PATH=${pmNode}/bin:$PATH
     '';
-    hash = lib.fileContents ./pnpm-deps-hash;
+    # The pnpm store for v0.23.4 hashes differently on Apple Silicon.
+    hash =
+      if stdenv.hostPlatform.system == "aarch64-darwin" then
+        "sha256-W5V/4xsKZKolR2MQL5GN9GBa7844IPNmKVTTcLaZnvI="
+      else
+        lib.fileContents ./pnpm-deps-hash;
   };
 
   # Build a per-package pnpm source: workspace resolution files + the
